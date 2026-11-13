@@ -19,9 +19,9 @@ class Emprestimo(models.Model):
     livro = models.ForeignKey(Livro, on_delete=models.PROTECT)
     usuario = models.CharField(max_length=100)
     email = models.EmailField()
-    data_emprestimo = models.DateField()
+    data_emprestimo = models.DateField(auto_now_add=True)
     data_devolucao = models.DateField(null=True,blank=True)
 
 
     def __str__(self):
-        return f'Emprestimo de {self.livro} efetuado com sucesso pelo usuario {self.usuario}'
+        return f' {self.livro.titulo} - {self.usuario}'
