@@ -17,3 +17,15 @@ class LivroListView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors , status=status.HTTP_400_BAD_REQUEST)
+
+
+class LivroDetailView(APIView):
+    def get(self,request,pk):
+        try:
+            livro= Livro.objects.get(pk=pk)
+        except Livro.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        serializer = LivroSerializer(livro)
+        return Response(serializer.data)
+            
+        
