@@ -3,6 +3,7 @@ from .serializers import LivroSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from django.db.models import ProtectedError
 # Create your views here.
 
 class LivroListView(APIView):
@@ -40,3 +41,15 @@ class LivroDetailView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+    def delete(self,request,pk):
+        try:
+            livro = Livro.objects.get(pk=pk)
+        except Livro.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        try:
+            livro.delete()
+        except ProtectedError:
+            return Response({"detail": "Livro possui empréstimos vinculados e não pode ser apagado."},
+            status=status.HTTP_409_CONFLICT)
+        
+        return Response(status=status.HTTP_204_NO_CONTENT)
