@@ -1,5 +1,5 @@
-from .models import Livro
-from .serializers import LivroSerializer
+from .models import Livro,Emprestimo
+from .serializers import LivroSerializer,EmprestimoSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -53,3 +53,23 @@ class LivroDetailView(APIView):
             status=status.HTTP_409_CONFLICT)
         
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+
+
+class EmprestimoListView(APIView):
+
+    def get(self,request):
+        emprestimos = Emprestimo.objects.all()
+        serializer = EmprestimoSerializer(emprestimos, many=True)
+        return Response(serializer.data)
+
+    def post(self,request):
+        serializer = EmprestimoSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=status.HTTP_201_CREATED)
+        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+        
+
+   
