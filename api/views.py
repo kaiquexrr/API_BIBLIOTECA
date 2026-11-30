@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import ProtectedError
+from django.shortcuts import get_object_or_404
 # Create your views here.
 
 class LivroListView(APIView):
@@ -22,19 +23,13 @@ class LivroListView(APIView):
 
 class LivroDetailView(APIView):
     def get(self,request,pk):
-        try:
-            livro= Livro.objects.get(pk=pk)
-        except Livro.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+        livro = get_object_or_404(Livro, pk=pk)
         serializer = LivroSerializer(livro)
         return Response(serializer.data)
-
+    
     def put(self,request,pk):
-        try:
-            livro = Livro.objects.get(pk=pk)
-        except Livro.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
-        serializer = LivroSerializer(livro,data=request.data)
+        livro = get_object_or_404(Livro, pk=pk)
+        serializer = LivroSerializer(livro, data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
@@ -42,10 +37,7 @@ class LivroDetailView(APIView):
 
 
     def delete(self,request,pk):
-        try:
-            livro = Livro.objects.get(pk=pk)
-        except Livro.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+        livro = get_object_or_404(Livro, pk=pk)
         try:
             livro.delete()
         except ProtectedError:
@@ -75,30 +67,19 @@ class EmprestimoListView(APIView):
 class EmprestimoDetailView(APIView):
 
     def get(self,request,pk):
-        try:
-            emprestimo = Emprestimo.objects.get(pk=pk)
-        except Emprestimo.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
-        serializer = EmprestimoSerializer(emprestimo)
-        return Response(serializer.data)
-
+            emprestimo = get_object_or_404(Emprestimo, pk=pk)
+            serializer = EmprestimoSerializer(emprestimo)
+            return Response(serializer.data)
 
     def put(self,request,pk):
-        try: 
-            emprestimo = Emprestimo.objects.get(pk=pk)
-        except Emprestimo.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
-        serializer = EmprestimoSerializer(emprestimo,data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
-            
-
+            emprestimo = get_object_or_404(Emprestimo, pk=pk)
+            serializer = EmprestimoSerializer(emprestimo, data=request.data)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+          
     def delete(self,request,pk):
-        try:
-            emprestimo = Emprestimo.objects.get(pk=pk)
-        except Emprestimo.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+        emprestimo = get_object_or_404(Emprestimo, pk=pk)
         emprestimo.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
