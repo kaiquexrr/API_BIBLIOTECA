@@ -2,7 +2,7 @@
 
 API REST para gerenciar livros e empréstimos de uma biblioteca, feita com **Django** e **Django REST Framework (DRF)**.
 
-Projeto de estudo focado em back-end: models, serializers, views baseadas em classe, rotas, validações e regras de negócio.
+Projeto de estudo focado em back-end: models, serializers, views baseadas em classe, rotas, validações, regras de negócio e testes automatizados.
 
 ## Funcionalidades
 
@@ -11,6 +11,8 @@ Projeto de estudo focado em back-end: models, serializers, views baseadas em cla
 - Validação automática dos dados (campos obrigatórios, e-mail válido, livro existente)
 - Regra de negócio: **um livro não pode ser emprestado enquanto outro empréstimo dele estiver em aberto** (sem data de devolução)
 - Proteção de dados: **não é possível apagar um livro que possui empréstimos vinculados**
+- Respostas com códigos HTTP adequados (200, 201, 204, 400, 404 e 409)
+- Testes automatizados da regra de empréstimo
 
 ## Tecnologias
 
@@ -24,8 +26,8 @@ Projeto de estudo focado em back-end: models, serializers, views baseadas em cla
 ### 1. Clonar o repositório
 
 ```bash
-git clone <https://github.com/kaiquexrr/API_BIBLIOTECA>
-cd api_biblioteca
+git clone https://github.com/kaiquexrr/API_BIBLIOTECA.git
+cd API_BIBLIOTECA
 ```
 
 ### 2. Criar e ativar o ambiente virtual
@@ -72,6 +74,7 @@ A API ficará disponível em `http://127.0.0.1:8000/`.
 
 - Painel de admin: `http://127.0.0.1:8000/admin/`
 - Lista de livros: `http://127.0.0.1:8000/livros/`
+- Lista de empréstimos: `http://127.0.0.1:8000/emprestimos/`
 
 O DRF oferece uma tela de testes no navegador em cada rota, onde é possível enviar requisições GET, POST, PUT e DELETE.
 
@@ -137,6 +140,8 @@ A data do empréstimo é preenchida automaticamente. Enquanto `data_devolucao` e
 
 `PUT /emprestimos/<id>/`
 
+O `PUT` substitui o registro inteiro, então é preciso enviar todos os campos obrigatórios:
+
 ```json
 {
     "livro": 2,
@@ -150,6 +155,10 @@ A data do empréstimo é preenchida automaticamente. Enquanto `data_devolucao` e
 
 - Um livro só pode ser emprestado se **não houver** empréstimo dele com `data_devolucao` vazia.
 - Um livro com empréstimos vinculados (mesmo já devolvidos) **não pode ser apagado**.
+
+A primeira regra é aplicada no método `validate` do `EmprestimoSerializer`. Ao editar um empréstimo existente (`PUT`), o próprio registro é ignorado na checagem, para que ele não seja barrado por causa dele mesmo.
+
+A segunda regra usa `on_delete=models.PROTECT` na relação entre empréstimo e livro, e a view converte o erro em uma resposta `409`.
 
 ## Códigos de resposta
 
@@ -174,16 +183,50 @@ A data do empréstimo é preenchida automaticamente. Enquanto `data_devolucao` e
 }
 ```
 
+### Exemplo de erro: campo obrigatório ausente
+
+```json
+{
+    "titulo": [
+        "This field is required."
+    ]
+}
+```
+
+### Exemplo de erro: livro com empréstimos vinculados
+
+`DELETE /livros/<id>/` retorna `409`:
+
+```json
+{
+    "detail": "Livro possui empréstimos vinculados e não pode ser apagado."
+}
+```
+
+## Testes
+
+Os testes automatizados usam o `APITestCase` do DRF. Eles rodam em um banco de dados temporário, então os dados do `db.sqlite3` não são afetados.
+
+```bash
+python manage.py test
+```
+
+Cenários cobertos:
+
+- Não permite emprestar um livro que já está emprestado (`400`)
+- Permite emprestar novamente um livro que já foi devolvido (`201`)
+
 ## Estrutura do projeto
 
 ```
-api_biblioteca/
+API_BIBLIOTECA/
 ├── api/
 │   ├── models.py        # Livro e Emprestimo
 │   ├── serializers.py   # conversão model <-> JSON e validações
 │   ├── views.py         # lógica de cada endpoint
 │   ├── urls.py          # rotas do app
-│   └── admin.py         # registro dos models no admin
+│   ├── admin.py         # registro dos models no admin
+│   └── tests.py         # testes automatizados
 ├── setup/
 │   ├── settings.py      # configurações do projeto
 │   └── urls.py          # rotas principais
@@ -191,12 +234,23 @@ api_biblioteca/
 └── requirements.txt
 ```
 
+## O que este projeto pratica
+
+- Modelagem com `ForeignKey`, `on_delete`, `auto_now_add`, `null` e `blank`
+- `ModelSerializer` com validação de campos e validação de regra de negócio (`validate`)
+- Views baseadas em classe com `APIView` (GET, POST, PUT e DELETE)
+- Tratamento de erros e escolha de códigos HTTP
+- Uso de `get_object_or_404`
+- Testes automatizados com `APITestCase`
+- Versionamento com Git e GitHub
+
 ## Próximos passos
 
-- Testes automatizados com `APITestCase`
+- Mais testes (CRUD de livros, `PUT` de devolução, tratamento de `404` e `409`)
 - Filtros e paginação
 - Autenticação
 - Model separado para autores
+- Refatorar as views com `ModelViewSet` e `DefaultRouter`
 
 ## Autor
 
