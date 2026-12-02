@@ -15,7 +15,7 @@ class EmprestimoSerializer(serializers.ModelSerializer):
 
     def validate(self,data):
         livro = data['livro']
-        em_aberto = Emprestimo.objects.filter(livro=livro, data_devolucao__isnull=True
+        em_aberto = Emprestimo.objects.filter(livro=livro,data_devolucao__isnull=True
         )
 
         if self.instance:
@@ -23,4 +23,4 @@ class EmprestimoSerializer(serializers.ModelSerializer):
 
         if em_aberto.exists():
             raise serializers.ValidationError('O livro selecionado ja está emprestado.')
-        return data 
+        return data
